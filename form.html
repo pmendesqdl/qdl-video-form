@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Submissão de Vídeo — Quinta do Lago</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --sand:    #f5f0e8;
+      --cream:   #faf8f3;
+      --white:   #ffffff;
+      --forest:  #2c4a35;
+      --forest2: #3a5e45;
+      --gold:    #b8975a;
+      --gold2:   #d4af72;
+      --charcoal:#2a2822;
+      --warm:    #6b6155;
+      --border:  #ddd8cc;
+      --muted:   #9e9688;
+      --error:   #b84040;
+      --success: #3a5e45;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--cream);
+      color: var(--charcoal);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--forest);
+      position: relative;
+      overflow: hidden;
+      padding: 64px 40px 56px;
+      text-align: center;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 80%, rgba(184,151,90,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(58,94,69,0.8) 0%, transparent 60%);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .qdl-wordmark { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 32px; }
+    .qdl-rule { display: flex; align-items: center; gap: 12px; color: var(--gold); }
+    .qdl-rule::before, .qdl-rule::after { content: ''; display: block; width: 40px; height: 1px; background: var(--gold); }
+    .qdl-rule span { font-family: 'Cormorant Garamond', serif; font-size: 10px; font-weight: 400; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); }
+    .qdl-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(28px,5vw,42px); font-weight: 300; letter-spacing: 0.18em; text-transform: uppercase; color: #fff; line-height: 1; }
+    .qdl-name em { font-style: italic; font-weight: 300; color: var(--gold2); }
+    .hero h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(32px,5vw,52px); font-weight: 300; font-style: italic; color: #fff; line-height: 1.15; margin-bottom: 14px; }
+    .hero p { color: rgba(255,255,255,0.6); font-size: 14px; font-weight: 300; letter-spacing: 0.06em; max-width: 420px; margin: 0 auto; line-height: 1.7; }
+
+    /* ── LAYOUT ── */
+    .page-body { max-width: 700px; margin: 0 auto; padding: 56px 24px 80px; }
+
+    /* ── SECTION LABEL ── */
+    .section-label { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; margin-top: 32px; }
+    .section-label::before, .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .section-label span { font-family: 'Jost', sans-serif; font-size: 10px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+    /* ── CARDS ── */
+    .card { background: var(--white); border: 1px solid var(--border); padding: 32px; margin-bottom: 4px; position: relative; }
+    .card::before { content: ''; position: absolute; top: 0; left: 32px; right: 32px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0; transition: opacity 0.4s; }
+    .card:focus-within::before { opacity: 1; }
+
+    /* ── STEP GUIDE ── */
+    .guide-steps { list-style: none; counter-reset: steps; }
+    .guide-steps li {
+      counter-increment: steps;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .guide-steps li:last-child { border-bottom: none; padding-bottom: 0; }
+    .guide-steps li::before {
+      content: counter(steps);
+      flex-shrink: 0;
+      width: 28px; height: 28px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .guide-steps li .step-content { flex: 1; }
+    .guide-steps li .step-title { font-size: 13px; font-weight: 500; letter-spacing: 0.05em; color: var(--charcoal); margin-bottom: 4px; }
+    .guide-steps li .step-desc { font-size: 12px; color: var(--warm); line-height: 1.7; }
+    .guide-steps li .step-desc a { color: var(--forest); }
+    code {
+      background: var(--sand);
+      padding: 2px 7px;
+      color: var(--forest);
+      font-size: 11px;
+      font-family: monospace;
+      border-radius: 2px;
+    }
+    .guide-note {
+      background: rgba(184,151,90,0.08);
+      border-left: 3px solid var(--gold);
+      padding: 12px 16px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--warm);
+      line-height: 1.6;
+    }
+
+    /* ── FIELDS ── */
+    .field { margin-bottom: 28px; }
+    .field:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 10px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--warm); margin-bottom: 10px; }
+    label .req { color: var(--gold); margin-left: 3px; }
+    input[type="text"], input[type="email"], select {
+      width: 100%; background: var(--cream); border: none;
+      border-bottom: 1px solid var(--border); padding: 12px 0;
+      color: var(--charcoal); font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; font-weight: 400; outline: none;
+      transition: border-color 0.25s; appearance: none;
+    }
+    input[type="text"]:focus, input[type="email"]:focus, select:focus { border-bottom-color: var(--forest); }
+    input::placeholder { color: var(--muted); font-style: italic; }
+    select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239e9688' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 4px center; background-color: var(--cream); }
+    select option { font-family: 'Jost', sans-serif; font-size: 14px; }
+    .field-error { font-size: 11px; color: var(--error); margin-top: 6px; display: none; letter-spacing: 0.05em; }
+    .field.has-error input, .field.has-error select { border-bottom-color: var(--error); }
+    .field.has-error .upload-zone { border-color: rgba(184,64,64,0.4); }
+    .field.has-error .field-error { display: block; }
+
+    /* ── BCC ── */
+    .bcc-toggle { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+    .bcc-toggle-left { display: flex; align-items: center; gap: 10px; }
+    .bcc-icon { width: 32px; height: 32px; border-radius: 50%; background: rgba(44,74,53,0.08); display: flex; align-items: center; justify-content: center; }
+    .bcc-icon svg { color: var(--forest); }
+    .bcc-title { font-size: 13px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--charcoal); }
+    .bcc-count { background: var(--forest); color: #fff; border-radius: 20px; padding: 2px 9px; font-size: 11px; font-weight: 400; }
+    .bcc-chevron { color: var(--muted); transition: transform 0.3s; }
+    .bcc-chevron.open { transform: rotate(180deg); }
+    .bcc-body { display: none; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .bcc-body.open { display: block; }
+    .email-list { list-style: none; margin-bottom: 14px; }
+    .email-list li { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 10px 0; animation: fadeUp 0.2s ease; }
+    .email-list li .addr { font-size: 13px; color: var(--warm); display: flex; align-items: center; gap: 8px; }
+    .email-list li .addr::before { content: '—'; color: var(--gold); font-size: 10px; }
+    .remove-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; transition: color 0.2s; }
+    .remove-btn:hover { color: var(--error); }
+    .add-row { display: flex; gap: 10px; align-items: flex-end; }
+    .add-row > div { flex: 1; }
+    .bcc-note { margin-top: 16px; font-size: 12px; color: var(--muted); line-height: 1.6; font-style: italic; }
+
+    /* ── UPLOAD ── */
+    .upload-zone { border: 1px solid var(--border); padding: 40px 24px; text-align: center; cursor: pointer; transition: border-color 0.3s, background 0.3s; position: relative; background: var(--cream); }
+    .upload-zone:hover, .upload-zone.drag-over { border-color: var(--forest); background: rgba(44,74,53,0.03); }
+    .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .upload-ornament { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 16px; color: var(--gold); }
+    .upload-ornament::before, .upload-ornament::after { content: ''; display: block; width: 28px; height: 1px; background: var(--gold); }
+    .upload-icon-wrap { width: 52px; height: 52px; border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
+    .upload-icon-wrap svg { color: var(--forest); }
+    .upload-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; font-style: italic; color: var(--charcoal); margin-bottom: 6px; }
+    .upload-sub { font-size: 11px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .upload-sub strong { color: var(--forest); font-weight: 500; }
+
+    /* PROGRESS BAR */
+    .progress-wrap { display: none; margin-top: 16px; }
+    .progress-wrap.visible { display: block; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--warm); margin-bottom: 8px; letter-spacing: 0.06em; }
+    .progress-track { height: 2px; background: var(--border); position: relative; overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--forest); width: 0%; transition: width 0.2s; }
+    .progress-shimmer {
+      position: absolute; top: 0; left: -60%; width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(184,151,90,0.5), transparent);
+      animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer { to { left: 160%; } }
+
+    .file-preview { display: none; background: rgba(44,74,53,0.04); border: 1px solid rgba(44,74,53,0.2); padding: 16px 20px; margin-top: 12px; flex-direction: row; align-items: center; gap: 16px; }
+    .file-preview.visible { display: flex; animation: fadeUp 0.3s ease; }
+    .fp-icon { width: 40px; height: 40px; border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .fp-icon svg { color: var(--forest); }
+    .fp-info { flex: 1; min-width: 0; }
+    .fp-name { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-style: italic; color: var(--charcoal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fp-size { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; margin-top: 2px; }
+    .fp-remove { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 20px; transition: color 0.2s; }
+    .fp-remove:hover { color: var(--error); }
+    .fp-link { font-size: 11px; margin-top: 4px; }
+    .fp-link a { color: var(--forest); text-decoration: underline; }
+
+    /* ── BUTTONS ── */
+    .btn-add { background: none; border: 1px solid var(--forest); padding: 10px 20px; color: var(--forest); font-family: 'Jost', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; transition: background 0.2s, color 0.2s; white-space: nowrap; flex-shrink: 0; }
+    .btn-add:hover { background: var(--forest); color: #fff; }
+    .btn-submit { width: 100%; background: var(--forest); border: none; padding: 20px 32px; color: #fff; font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.25em; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; transition: background 0.3s; position: relative; overflow: hidden; margin-top: 8px; }
+    .btn-submit::after { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(184,151,90,0.15), transparent); transition: left 0.6s; }
+    .btn-submit:hover { background: var(--forest2); }
+    .btn-submit:hover::after { left: 150%; }
+    .btn-submit:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-submit:disabled::after { display: none; }
+    .spinner { width: 16px; height: 16px; border: 1.5px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .form-divider { display: flex; align-items: center; gap: 12px; margin: 28px 0; }
+    .form-divider::before, .form-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .form-divider-diamond { width: 6px; height: 6px; border: 1px solid var(--gold); transform: rotate(45deg); }
+
+    /* ── STATUS BADGE ── */
+    .status-badge { display: none; align-items: center; gap: 8px; padding: 10px 16px; margin-bottom: 16px; font-size: 12px; letter-spacing: 0.06em; }
+    .status-badge.visible { display: flex; animation: fadeUp 0.3s ease; }
+    .status-badge.uploading { background: rgba(44,74,53,0.06); border: 1px solid rgba(44,74,53,0.2); color: var(--forest); }
+    .status-badge.done { background: rgba(44,74,53,0.08); border: 1px solid rgba(44,74,53,0.3); color: var(--forest); }
+    .status-badge.fail { background: rgba(184,64,64,0.06); border: 1px solid rgba(184,64,64,0.3); color: var(--error); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .status-dot.pulse { animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+    /* ── TOAST ── */
+    .toast { position: fixed; bottom: 28px; right: 28px; padding: 16px 22px; background: #fff; border-left: 3px solid var(--forest); box-shadow: 0 4px 24px rgba(0,0,0,0.1); font-size: 13px; color: var(--charcoal); letter-spacing: 0.04em; transform: translateX(120%); opacity: 0; transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1); z-index: 999; max-width: 320px; }
+    .toast.show { transform: translateX(0); opacity: 1; }
+    .toast.error { border-left-color: var(--error); }
+
+    /* ── FOOTER ── */
+    .page-footer { text-align: center; padding: 32px 24px 48px; }
+    .footer-ornament { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 14px; }
+    .footer-ornament::before, .footer-ornament::after { content: ''; display: block; width: 60px; height: 1px; background: var(--border); }
+    .footer-diamond { width: 5px; height: 5px; border: 1px solid var(--gold); transform: rotate(45deg); }
+    .page-footer p { font-size: 11px; font-weight: 400; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="qdl-wordmark">
+      <div class="qdl-rule"><span>Algarve · Portugal</span></div>
+      <div class="qdl-name">Quinta <em>do</em> Lago</div>
+    </div>
+    <h1>Submissão de Vídeo</h1>
+    <p>O vídeo é guardado no Google Drive e o link é enviado automaticamente por email.</p>
+  </div>
+</header>
+
+<main class="page-body">
+
+  <!-- ── GUIA DE CONFIGURAÇÃO ── -->
+  <div class="section-label"><span>Configuração — Siga estes passos uma única vez</span></div>
+  <div class="card">
+    <ul class="guide-steps">
+      <li>
+        <div class="step-content">
+          <div class="step-title">Criar projeto no Google Cloud</div>
+          <div class="step-desc">Aceda a <a href="https://console.cloud.google.com" target="_blank">console.cloud.google.com</a> → clique em <strong>Select a project → New Project</strong> → dê um nome (ex: <em>QDL Video Form</em>) → clique <strong>Create</strong>.</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <div class="step-title">Ativar a Google Drive API</div>
+          <div class="step-desc">No menu lateral vá a <strong>APIs & Services → Library</strong> → pesquise <em>Google Drive API</em> → clique <strong>Enable</strong>.</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <div class="step-title">Criar credenciais OAuth 2.0</div>
+          <div class="step-desc">Vá a <strong>APIs & Services → Credentials → Create Credentials → OAuth client ID</strong>.<br>
+          Escolha <strong>Web application</strong>.<br>
+          Em <em>Authorized JavaScript origins</em> adicione o URL onde este formulário está alojado (ou <code>http://localhost</code> para testes).<br>
+          Copie o <strong>Client ID</strong> gerado.</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <div class="step-title">Configurar OAuth Consent Screen</div>
+          <div class="step-desc">Vá a <strong>OAuth consent screen</strong> → escolha <strong>External</strong> → preencha o nome da app → em <em>Scopes</em> adicione <code>https://www.googleapis.com/auth/drive.file</code> → adicione o seu email como <em>Test user</em>.</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <div class="step-title">Criar pasta de destino no Google Drive</div>
+          <div class="step-desc">No Google Drive crie uma pasta (ex: <em>Vídeos QDL</em>) → clique com o botão direito → <strong>Share</strong> → partilhe com <em>Anyone with the link (Viewer)</em>.<br>
+          Abra a pasta e copie o <strong>ID da pasta</strong> do URL:<br>
+          <code>drive.google.com/drive/folders/<strong>ESTE_É_O_ID</strong></code></div>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <div class="step-title">Configurar o EmailJS</div>
+          <div class="step-desc">Registe-se em <a href="https://emailjs.com" target="_blank">emailjs.com</a> → ligue o seu email → crie um template com <code>{{nome}}</code>, <code>{{departamento}}</code>, <code>{{ficheiro_nome}}</code>, <code>{{drive_link}}</code>, <code>{{data_envio}}</code> → copie <strong>Public Key</strong>, <strong>Service ID</strong> e <strong>Template ID</strong>.</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <div class="step-title">Cole os valores no painel abaixo e teste</div>
+          <div class="step-desc">Preencha os campos de configuração → adicione os destinatários BCC → submeta um vídeo de teste.</div>
+        </div>
+      </li>
+    </ul>
+    <div class="guide-note">
+      ⚠️ Na primeira submissão o browser pedirá autorização para aceder ao Google Drive — basta clicar em <strong>Allow</strong>. Esta autorização fica guardada no browser.
+    </div>
+  </div>
+
+  <!-- ── CONFIG GOOGLE ── -->
+  <div class="section-label"><span>Google Drive</span></div>
+  <div class="card">
+    <div class="field">
+      <label>Client ID (OAuth 2.0)</label>
+      <input type="text" id="g-client-id" placeholder="xxxxxxxxxx-xxxxxxxx.apps.googleusercontent.com"/>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label>ID da Pasta de Destino</label>
+      <input type="text" id="g-folder-id" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs"/>
+    </div>
+  </div>
+
+  <!-- ── CONFIG EMAILJS ── -->
+  <div class="section-label"><span>EmailJS</span></div>
+  <div class="card">
+    <div class="field">
+      <label>Public Key</label>
+      <input type="text" id="ejs-key" placeholder="user_xxxxxxxxxxxxxxxxxxx"/>
+    </div>
+    <div class="field">
+      <label>Service ID</label>
+      <input type="text" id="ejs-service" placeholder="service_xxxxxxx"/>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label>Template ID</label>
+      <input type="text" id="ejs-template" placeholder="template_xxxxxxx"/>
+    </div>
+  </div>
+
+  <!-- ── BCC ── -->
+  <div class="section-label"><span>Destinatários BCC</span></div>
+  <div class="card">
+    <div class="bcc-toggle" onclick="toggleBcc()">
+      <div class="bcc-toggle-left">
+        <div class="bcc-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div class="bcc-title">Envio em BCC &nbsp;<span class="bcc-count" id="bcc-count">0</span></div>
+      </div>
+      <svg class="bcc-chevron" id="bcc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="bcc-body" id="bcc-body">
+      <ul class="email-list" id="email-list"></ul>
+      <div class="add-row">
+        <div class="field" style="margin:0">
+          <label>Adicionar destinatário</label>
+          <input type="email" id="new-email" placeholder="nome@quintadolago.com" onkeydown="if(event.key==='Enter'){event.preventDefault();addEmail();}"/>
+        </div>
+        <button class="btn-add" onclick="addEmail()" style="margin-top:20px">Adicionar</button>
+      </div>
+      <div class="bcc-note">Todos os endereços são adicionados em BCC — cada destinatário não vê os restantes.</div>
+    </div>
+  </div>
+
+  <!-- ── FORMULÁRIO ── -->
+  <div class="section-label"><span>Formulário</span></div>
+  <div class="card">
+
+    <div class="field" id="field-nome">
+      <label>Nome Completo <span class="req">*</span></label>
+      <input type="text" id="nome" placeholder="O seu nome"/>
+      <div class="field-error">Por favor introduza o seu nome.</div>
+    </div>
+
+    <div class="form-divider"><div class="form-divider-diamond"></div></div>
+
+    <div class="field" id="field-depto">
+      <label>Departamento <span class="req">*</span></label>
+      <select id="departamento">
+        <option value="" disabled selected>Selecione o departamento</option>
+        <option>Golf</option>
+        <option>Alojamento</option>
+        <option>Restauração</option>
+        <option>Real Estate</option>
+        <option>The Campus</option>
+        <option>Marketing & Comunicação</option>
+        <option>Recursos Humanos</option>
+        <option>Operações</option>
+        <option>Financeiro</option>
+        <option>Tecnologia</option>
+        <option>Outro</option>
+      </select>
+      <div class="field-error">Por favor selecione o departamento.</div>
+    </div>
+
+    <div class="form-divider"><div class="form-divider-diamond"></div></div>
+
+    <div class="field" id="field-video">
+      <label>Ficheiro de Vídeo <span class="req">*</span></label>
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="video-input" accept="video/*" onchange="handleFile(this.files[0])"/>
+        <div class="upload-ornament">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+        </div>
+        <div class="upload-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        </div>
+        <div class="upload-title">Arraste o vídeo para aqui</div>
+        <div class="upload-sub" style="margin-top:6px;">ou <strong>clique para selecionar</strong></div>
+        <div class="upload-sub" style="margin-top:10px;">MP4 · MOV · AVI · MKV</div>
+      </div>
+
+      <div class="file-preview" id="file-preview">
+        <div class="fp-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        </div>
+        <div class="fp-info">
+          <div class="fp-name" id="fp-name"></div>
+          <div class="fp-size" id="fp-size"></div>
+          <div class="fp-link" id="fp-link"></div>
+        </div>
+        <button class="fp-remove" onclick="removeFile()" title="Remover">×</button>
+      </div>
+
+      <!-- PROGRESS -->
+      <div class="progress-wrap" id="progress-wrap">
+        <div class="progress-label">
+          <span id="progress-text">A carregar para Google Drive…</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-bar" id="progress-bar"></div>
+          <div class="progress-shimmer"></div>
+        </div>
+      </div>
+
+      <div class="field-error">Por favor selecione um ficheiro de vídeo.</div>
+    </div>
+
+    <!-- STATUS -->
+    <div class="status-badge" id="status-badge">
+      <div class="status-dot" id="status-dot"></div>
+      <span id="status-text"></span>
+    </div>
+
+    <button class="btn-submit" id="btn-submit" onclick="submitForm()">
+      <div class="spinner" id="spinner"></div>
+      <span id="btn-text">Submeter</span>
+    </button>
+  </div>
+
+</main>
+
+<footer class="page-footer">
+  <div class="footer-ornament"><div class="footer-diamond"></div></div>
+  <p>© Quinta do Lago · Algarve, Portugal</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<!-- Google API -->
+<script src="https://apis.google.com/js/api.js"></script>
+<script src="https://accounts.google.com/gsi/client"></script>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────
+let bccEmails   = [];
+let selectedFile = null;
+let driveLink    = null;
+let bccOpen      = false;
+let tokenClient  = null;
+let accessToken  = null;
+
+// ── BCC ───────────────────────────────────────────────────────────
+function toggleBcc() {
+  bccOpen = !bccOpen;
+  document.getElementById('bcc-body').classList.toggle('open', bccOpen);
+  document.getElementById('bcc-chevron').classList.toggle('open', bccOpen);
+}
+function addEmail() {
+  const input = document.getElementById('new-email');
+  const val = input.value.trim().toLowerCase();
+  if (!val) return;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) { showToast('Email inválido.', true); return; }
+  if (bccEmails.includes(val)) { showToast('Email já adicionado.', true); return; }
+  bccEmails.push(val); input.value = ''; renderEmails();
+}
+function removeEmail(i) { bccEmails.splice(i,1); renderEmails(); }
+function renderEmails() {
+  document.getElementById('bcc-count').textContent = bccEmails.length;
+  document.getElementById('email-list').innerHTML = bccEmails.map((e,i) =>
+    `<li><span class="addr">${e}</span><button class="remove-btn" onclick="removeEmail(${i})">×</button></li>`
+  ).join('');
+}
+
+// ── File select ───────────────────────────────────────────────────
+function handleFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith('video/')) { showToast('Apenas ficheiros de vídeo.', true); return; }
+  selectedFile = file;
+  driveLink = null;
+  document.getElementById('upload-zone').style.display = 'none';
+  const p = document.getElementById('file-preview');
+  p.classList.add('visible');
+  document.getElementById('fp-name').textContent = file.name;
+  document.getElementById('fp-size').textContent = fmtSize(file.size);
+  document.getElementById('fp-link').innerHTML = '';
+  clearErr('field-video');
+}
+function removeFile() {
+  selectedFile = null; driveLink = null;
+  document.getElementById('video-input').value = '';
+  document.getElementById('upload-zone').style.display = '';
+  document.getElementById('file-preview').classList.remove('visible');
+  document.getElementById('progress-wrap').classList.remove('visible');
+  hideStatus();
+}
+
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag-over'); if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+// ── Google Auth ───────────────────────────────────────────────────
+function initGoogleAuth(clientId) {
+  return new Promise((resolve) => {
+    google.accounts.id.initialize({ client_id: clientId });
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: 'https://www.googleapis.com/auth/drive.file',
+      callback: (resp) => {
+        if (resp.error) return;
+        accessToken = resp.access_token;
+        resolve(accessToken);
+      }
+    });
+    resolve(null);
+  });
+}
+
+function getAccessToken() {
+  return new Promise((resolve, reject) => {
+    if (accessToken) { resolve(accessToken); return; }
+    tokenClient.callback = (resp) => {
+      if (resp.error) { reject(resp); return; }
+      accessToken = resp.access_token;
+      resolve(accessToken);
+    };
+    tokenClient.requestAccessToken({ prompt: 'consent' });
+  });
+}
+
+// ── Upload to Drive ───────────────────────────────────────────────
+async function uploadToDrive(file, folderId, token) {
+  return new Promise((resolve, reject) => {
+    const metadata = {
+      name: `${new Date().toISOString().slice(0,10)}_${file.name}`,
+      mimeType: file.type,
+      parents: [folderId]
+    };
+    const formData = new FormData();
+    formData.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+    formData.append('file', file);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink');
+    xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) {
+        const pct = Math.round((e.loaded / e.total) * 100);
+        document.getElementById('progress-bar').style.width = pct + '%';
+        document.getElementById('progress-pct').textContent = pct + '%';
+      }
+    };
+
+    xhr.onload = () => {
+      if (xhr.status === 200) {
+        const data = JSON.parse(xhr.responseText);
+        resolve(data);
+      } else {
+        reject(new Error('Upload falhou: ' + xhr.status));
+      }
+    };
+    xhr.onerror = () => reject(new Error('Erro de rede'));
+    xhr.send(formData);
+  });
+}
+
+// ── Make file public ──────────────────────────────────────────────
+async function makePublic(fileId, token) {
+  await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}/permissions`, {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ role: 'reader', type: 'anyone' })
+  });
+}
+
+// ── Validation ────────────────────────────────────────────────────
+function validate() {
+  let ok = true;
+  ['nome','depto','video'].forEach(f => clearErr('field-'+f));
+  if (!document.getElementById('nome').value.trim()) { showErr('field-nome'); ok = false; }
+  if (!document.getElementById('departamento').value) { showErr('field-depto'); ok = false; }
+  if (!selectedFile) { showErr('field-video'); ok = false; }
+  return ok;
+}
+function showErr(id) { document.getElementById(id).classList.add('has-error'); }
+function clearErr(id) { document.getElementById(id).classList.remove('has-error'); }
+
+// ── Status badge ──────────────────────────────────────────────────
+function showStatus(text, type) {
+  const badge = document.getElementById('status-badge');
+  const dot   = document.getElementById('status-dot');
+  badge.className = `status-badge visible ${type}`;
+  dot.className   = `status-dot${type === 'uploading' ? ' pulse' : ''}`;
+  document.getElementById('status-text').textContent = text;
+}
+function hideStatus() { document.getElementById('status-badge').classList.remove('visible'); }
+
+// ── Submit ────────────────────────────────────────────────────────
+async function submitForm() {
+  if (!validate()) return;
+
+  const clientId  = document.getElementById('g-client-id').value.trim();
+  const folderId  = document.getElementById('g-folder-id').value.trim();
+  const ejsKey    = document.getElementById('ejs-key').value.trim();
+  const ejsSvc    = document.getElementById('ejs-service').value.trim();
+  const ejsTpl    = document.getElementById('ejs-template').value.trim();
+
+  if (!clientId || !folderId) { showToast('Configure o Google Drive (Client ID e Folder ID).', true); return; }
+  if (!ejsKey || !ejsSvc || !ejsTpl) { showToast('Configure o EmailJS.', true); return; }
+  if (bccEmails.length === 0) { showToast('Adicione pelo menos um destinatário BCC.', true); return; }
+
+  setLoading(true);
+
+  try {
+    // 1 — Auth
+    showStatus('A autenticar com Google…', 'uploading');
+    await initGoogleAuth(clientId);
+    const token = await getAccessToken();
+
+    // 2 — Upload
+    showStatus('A carregar vídeo para Google Drive…', 'uploading');
+    document.getElementById('progress-wrap').classList.add('visible');
+    document.getElementById('progress-text').textContent = 'A carregar para Google Drive…';
+
+    const result = await uploadToDrive(selectedFile, folderId, token);
+
+    // 3 — Make public
+    showStatus('A configurar permissões…', 'uploading');
+    await makePublic(result.id, token);
+
+    driveLink = result.webViewLink;
+    document.getElementById('fp-link').innerHTML = `<a href="${driveLink}" target="_blank">Ver no Google Drive →</a>`;
+    document.getElementById('progress-text').textContent = 'Upload concluído';
+    document.getElementById('progress-bar').style.width = '100%';
+
+    // 4 — Email
+    showStatus('A enviar notificações por email…', 'uploading');
+    emailjs.init(ejsKey);
+    await emailjs.send(ejsSvc, ejsTpl, {
+      nome:          document.getElementById('nome').value.trim(),
+      departamento:  document.getElementById('departamento').value,
+      ficheiro_nome: selectedFile.name,
+      drive_link:    driveLink,
+      bcc_emails:    bccEmails.join(', '),
+      bcc:           bccEmails.join(','),
+      data_envio:    new Date().toLocaleString('pt-PT'),
+    });
+
+    showStatus('Submetido com sucesso — email enviado.', 'done');
+    showToast('Vídeo enviado e email notificado com sucesso.');
+    setTimeout(() => { resetForm(); hideStatus(); }, 5000);
+
+  } catch(err) {
+    console.error(err);
+    showStatus('Ocorreu um erro. Verifique a consola.', 'fail');
+    showToast('Erro: ' + (err.message || err.text || 'verifique a configuração.'), true);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function setLoading(on) {
+  document.getElementById('btn-submit').disabled = on;
+  document.getElementById('spinner').style.display = on ? 'block' : 'none';
+  document.getElementById('btn-text').style.display = on ? 'none' : '';
+}
+
+function resetForm() {
+  document.getElementById('nome').value = '';
+  document.getElementById('departamento').value = '';
+  removeFile();
+  document.getElementById('progress-wrap').classList.remove('visible');
+}
+
+// ── Toast ─────────────────────────────────────────────────────────
+let tt;
+function showToast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (err ? ' error' : '');
+  clearTimeout(tt);
+  tt = setTimeout(() => t.classList.remove('show'), 5000);
+}
+
+function fmtSize(b) { return b < 1048576 ? (b/1024).toFixed(0)+' KB' : (b/1048576).toFixed(1)+' MB'; }
+</script>
+</body>
+</html>
