@@ -1,583 +1,362 @@
-<!DOCTYPE html>
-<html lang="pt">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Submissão de Vídeo — Quinta do Lago</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --sand:    #f5f0e8;
-      --cream:   #faf8f3;
-      --white:   #ffffff;
-      --forest:  #2c4a35;
-      --forest2: #3a5e45;
-      --gold:    #b8975a;
-      --gold2:   #d4af72;
-      --charcoal:#2a2822;
-      --warm:    #6b6155;
-      --border:  #ddd8cc;
-      --muted:   #9e9688;
-      --error:   #b84040;
-    }
-    html { scroll-behavior: smooth; }
-    body { background: var(--cream); color: var(--charcoal); font-family: 'Jost', sans-serif; font-weight: 300; min-height: 100vh; }
+import { useState, useEffect, useRef } from "react";
 
-    /* ── HERO ── */
-    .hero { background: var(--forest); position: relative; overflow: hidden; padding: 64px 40px 56px; text-align: center; }
-    .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 20% 80%, rgba(184,151,90,0.15) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(58,94,69,0.8) 0%, transparent 60%); }
-    .hero::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
-    .hero-inner { position: relative; z-index: 1; }
-    .qdl-wordmark { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 32px; }
-    .qdl-rule { display: flex; align-items: center; gap: 12px; }
-    .qdl-rule::before, .qdl-rule::after { content: ''; display: block; width: 40px; height: 1px; background: var(--gold); }
-    .qdl-rule span { font-family: 'Cormorant Garamond', serif; font-size: 10px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); }
-    .qdl-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(28px,5vw,42px); font-weight: 300; letter-spacing: 0.18em; text-transform: uppercase; color: #fff; line-height: 1; }
-    .qdl-name em { font-style: italic; color: var(--gold2); }
-    .hero h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(28px,5vw,46px); font-weight: 300; font-style: italic; color: #fff; line-height: 1.15; margin-bottom: 14px; }
-    .hero p { color: rgba(255,255,255,0.6); font-size: 14px; font-weight: 300; letter-spacing: 0.06em; max-width: 420px; margin: 0 auto; line-height: 1.7; }
+// ── CLOUDINARY (hardcoded) ─────────────────────────────────────────
+const CLOUD_NAME    = "dyopnwjab";
+const UPLOAD_PRESET = "qdl-form";
 
-    /* ── LAYOUT ── */
-    .page-body { max-width: 660px; margin: 0 auto; padding: 56px 24px 80px; }
+const GOLD    = "#b8975a";
+const FOREST  = "#2c4a35";
+const FOREST2 = "#3a5e45";
+const CREAM   = "#faf8f3";
+const BORDER  = "#ddd8cc";
+const MUTED   = "#9e9688";
+const WARM    = "#6b6155";
+const ERROR   = "#b84040";
+const WHITE   = "#ffffff";
 
-    /* ── SECTION LABEL ── */
-    .section-label { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; margin-top: 36px; }
-    .section-label::before, .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-    .section-label span { font-size: 10px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+const s = {
+  body:        { background: CREAM, minHeight: "100vh", fontFamily: "Georgia, serif", color: "#2a2822" },
+  hero:        { background: FOREST, position: "relative", overflow: "hidden", padding: "56px 40px 48px", textAlign: "center" },
+  heroBefore:  { position: "absolute", inset: 0, background: "radial-gradient(ellipse at 20% 80%, rgba(184,151,90,0.15) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(58,94,69,0.8) 0%, transparent 60%)", pointerEvents: "none" },
+  heroRule:    { display: "flex", alignItems: "center", gap: 12, justifyContent: "center", marginBottom: 12, position: "relative", zIndex: 1 },
+  heroLine:    { width: 40, height: 1, background: GOLD },
+  heroRuleTxt: { fontSize: 10, letterSpacing: "0.35em", textTransform: "uppercase", color: GOLD, fontFamily: "Georgia, serif" },
+  heroName:    { fontSize: "clamp(26px,5vw,38px)", fontWeight: 300, letterSpacing: "0.18em", textTransform: "uppercase", color: WHITE, position: "relative", zIndex: 1, marginBottom: 6 },
+  heroH1:      { fontSize: "clamp(24px,4vw,42px)", fontWeight: 300, fontStyle: "italic", color: WHITE, position: "relative", zIndex: 1, marginBottom: 10, lineHeight: 1.15 },
+  heroP:       { color: "rgba(255,255,255,0.55)", fontSize: 13, letterSpacing: "0.06em", position: "relative", zIndex: 1, maxWidth: 400, margin: "0 auto", lineHeight: 1.7 },
+  goldBar:     { height: 2, background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` },
+  page:        { maxWidth: 620, margin: "0 auto", padding: "52px 24px 80px" },
+  secLabel:    { display: "flex", alignItems: "center", gap: 14, marginBottom: 20, marginTop: 36 },
+  secLine:     { flex: 1, height: 1, background: BORDER },
+  secText:     { fontSize: 10, fontWeight: 600, letterSpacing: "0.22em", textTransform: "uppercase", color: MUTED, whiteSpace: "nowrap", fontFamily: "sans-serif" },
+  card:        { background: WHITE, border: `1px solid ${BORDER}`, padding: 36, position: "relative", marginBottom: 4 },
+  cardAccent:  { position: "absolute", top: 0, left: 36, right: 36, height: 2, background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` },
+  label:       { display: "block", fontSize: 10, fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase", color: WARM, marginBottom: 10, fontFamily: "sans-serif" },
+  input:       { width: "100%", background: "transparent", border: "none", borderBottom: `1px solid ${BORDER}`, padding: "12px 0", color: "#2a2822", fontFamily: "Georgia, serif", fontSize: 19, outline: "none", transition: "border-color 0.25s", appearance: "none" },
+  select:      { width: "100%", background: "transparent", border: "none", borderBottom: `1px solid ${BORDER}`, padding: "12px 0", color: "#2a2822", fontFamily: "Georgia, serif", fontSize: 19, outline: "none", cursor: "pointer", appearance: "none", backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239e9688' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 4px center" },
+  field:       { marginBottom: 32 },
+  divider:     { display: "flex", alignItems: "center", gap: 12, margin: "24px 0" },
+  divLine:     { flex: 1, height: 1, background: BORDER },
+  diamond:     { width: 5, height: 5, border: `1px solid ${GOLD}`, transform: "rotate(45deg)", flexShrink: 0 },
+  uploadZone:  { border: `1px solid ${BORDER}`, padding: "44px 24px", textAlign: "center", cursor: "pointer", transition: "all 0.3s", background: CREAM, position: "relative" },
+  uploadZoneHover: { borderColor: FOREST, background: "rgba(44,74,53,0.03)" },
+  uploadIcon:  { width: 52, height: 52, border: `1px solid ${GOLD}`, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 18px" },
+  uploadTitle: { fontFamily: "Georgia, serif", fontSize: 20, fontStyle: "italic", color: "#2a2822", marginBottom: 6 },
+  uploadSub:   { fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: MUTED, fontFamily: "sans-serif" },
+  filePreview: { background: "rgba(44,74,53,0.04)", border: "1px solid rgba(44,74,53,0.2)", padding: "16px 20px", marginTop: 12, display: "flex", alignItems: "center", gap: 16 },
+  fpIcon:      { width: 40, height: 40, border: `1px solid ${GOLD}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  fpName:      { fontFamily: "Georgia, serif", fontSize: 16, fontStyle: "italic", color: "#2a2822", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+  fpSize:      { fontSize: 11, color: MUTED, letterSpacing: "0.08em", marginTop: 2, fontFamily: "sans-serif" },
+  fpLink:      { fontSize: 12, marginTop: 4 },
+  progressWrap:{ marginTop: 16 },
+  progressLbl: { display: "flex", justifyContent: "space-between", fontSize: 11, color: WARM, marginBottom: 8, letterSpacing: "0.06em", fontFamily: "sans-serif" },
+  progressTrack:{ height: 2, background: BORDER, position: "relative", overflow: "hidden" },
+  progressFill:{ height: "100%", background: FOREST, transition: "width 0.2s" },
+  statusBadge: { display: "flex", alignItems: "center", gap: 8, padding: "12px 16px", marginBottom: 16, fontSize: 12, letterSpacing: "0.06em", fontFamily: "sans-serif" },
+  statusUp:    { background: "rgba(44,74,53,0.06)", border: "1px solid rgba(44,74,53,0.2)", color: FOREST },
+  statusDone:  { background: "rgba(44,74,53,0.08)", border: "1px solid rgba(44,74,53,0.3)", color: FOREST },
+  statusFail:  { background: "rgba(184,64,64,0.06)", border: "1px solid rgba(184,64,64,0.3)", color: ERROR },
+  dot:         { width: 7, height: 7, borderRadius: "50%", background: "currentColor", flexShrink: 0 },
+  btnSubmit:   { width: "100%", background: FOREST, border: "none", padding: "20px 32px", color: WHITE, fontFamily: "sans-serif", fontSize: 12, fontWeight: 600, letterSpacing: "0.25em", textTransform: "uppercase", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 8, transition: "background 0.3s" },
+  spinner:     { width: 16, height: 16, border: "1.5px solid rgba(255,255,255,0.3)", borderTopColor: WHITE, borderRadius: "50%", animation: "spin 0.7s linear infinite" },
+  toast:       { position: "fixed", bottom: 28, right: 28, padding: "16px 22px", background: WHITE, borderLeft: `3px solid ${FOREST}`, boxShadow: "0 4px 24px rgba(0,0,0,0.1)", fontSize: 13, color: "#2a2822", letterSpacing: "0.04em", zIndex: 999, maxWidth: 320, fontFamily: "sans-serif", transition: "all 0.4s cubic-bezier(0.34,1.56,0.64,1)" },
+  toastErr:    { borderLeftColor: ERROR },
+  footer:      { textAlign: "center", padding: "32px 24px 48px" },
+  footerTxt:   { fontSize: 11, letterSpacing: "0.15em", textTransform: "uppercase", color: MUTED, fontFamily: "sans-serif" },
+  noConfig:    { background: "rgba(184,151,90,0.08)", border: `1px solid ${GOLD}`, padding: "20px 24px", fontSize: 13, color: WARM, lineHeight: 1.7, fontFamily: "sans-serif" },
+};
 
-    /* ── CARD ── */
-    .card { background: var(--white); border: 1px solid var(--border); padding: 36px; position: relative; }
-    .card::before { content: ''; position: absolute; top: 0; left: 36px; right: 36px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0; transition: opacity 0.4s; }
-    .card:focus-within::before { opacity: 1; }
+function Divider() {
+  return <div style={s.divider}><div style={s.divLine}/><div style={s.diamond}/><div style={s.divLine}/></div>;
+}
 
-    /* ── FIELDS ── */
-    .field { margin-bottom: 32px; }
-    .field:last-child { margin-bottom: 0; }
-    label { display: block; font-size: 10px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--warm); margin-bottom: 10px; }
-    label .req { color: var(--gold); margin-left: 2px; }
-    input[type="text"], input[type="email"], select {
-      width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--border);
-      padding: 12px 0; color: var(--charcoal); font-family: 'Cormorant Garamond', serif;
-      font-size: 19px; font-weight: 400; outline: none; transition: border-color 0.25s; appearance: none;
-    }
-    input[type="text"]:focus, input[type="email"]:focus, select:focus { border-bottom-color: var(--forest); }
-    input::placeholder { color: var(--muted); font-style: italic; }
-    select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239e9688' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 4px center; }
-    select option { font-family: 'Jost', sans-serif; font-size: 14px; }
-    .field-error { font-size: 11px; color: var(--error); margin-top: 6px; display: none; letter-spacing: 0.05em; }
-    .field.has-error input, .field.has-error select { border-bottom-color: var(--error); }
-    .field.has-error .upload-zone { border-color: rgba(184,64,64,0.4); }
-    .field.has-error .field-error { display: block; }
-
-    /* ── DIVIDER ── */
-    .form-divider { display: flex; align-items: center; gap: 12px; margin: 28px 0; }
-    .form-divider::before, .form-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-    .fd-diamond { width: 5px; height: 5px; border: 1px solid var(--gold); transform: rotate(45deg); }
-
-    /* ── BCC ── */
-    .bcc-toggle { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
-    .bcc-left { display: flex; align-items: center; gap: 10px; }
-    .bcc-icon { width: 32px; height: 32px; border-radius: 50%; background: rgba(44,74,53,0.08); display: flex; align-items: center; justify-content: center; }
-    .bcc-icon svg { color: var(--forest); }
-    .bcc-title { font-size: 13px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--charcoal); }
-    .bcc-count { background: var(--forest); color: #fff; border-radius: 20px; padding: 2px 9px; font-size: 11px; }
-    .bcc-chevron { color: var(--muted); transition: transform 0.3s; }
-    .bcc-chevron.open { transform: rotate(180deg); }
-    .bcc-body { display: none; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border); }
-    .bcc-body.open { display: block; }
-    .email-list { list-style: none; margin-bottom: 14px; }
-    .email-list li { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 10px 0; animation: fadeUp 0.2s ease; }
-    .email-list li .addr { font-size: 13px; color: var(--warm); display: flex; align-items: center; gap: 8px; }
-    .email-list li .addr::before { content: '—'; color: var(--gold); font-size: 10px; }
-    .remove-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; transition: color 0.2s; }
-    .remove-btn:hover { color: var(--error); }
-    .add-row { display: flex; gap: 10px; align-items: flex-end; }
-    .add-row > div { flex: 1; }
-    .bcc-note { margin-top: 16px; font-size: 12px; color: var(--muted); line-height: 1.6; font-style: italic; }
-
-    /* ── EMAILJS CONFIG (admin, collapsible) ── */
-    .admin-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 0; }
-    .admin-toggle span { font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
-    .admin-toggle svg { color: var(--muted); transition: transform 0.3s; }
-    .admin-toggle svg.open { transform: rotate(180deg); }
-    .admin-body { display: none; margin-top: 24px; }
-    .admin-body.open { display: block; }
-    .admin-grid { display: grid; gap: 20px; }
-    .save-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(44,74,53,0.08); border: 1px solid rgba(44,74,53,0.2); color: var(--forest); font-size: 11px; letter-spacing: 0.1em; padding: 4px 10px; margin-left: 10px; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
-    .save-badge.visible { opacity: 1; }
-    .btn-clear { background: none; border: none; cursor: pointer; font-size: 10px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); text-decoration: underline; transition: color 0.2s; }
-    .btn-clear:hover { color: var(--error); }
-    .admin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-
-    /* ── UPLOAD ── */
-    .upload-zone { border: 1px solid var(--border); padding: 44px 24px; text-align: center; cursor: pointer; transition: border-color 0.3s, background 0.3s; position: relative; background: var(--cream); }
-    .upload-zone:hover, .upload-zone.drag-over { border-color: var(--forest); background: rgba(44,74,53,0.03); }
-    .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
-    .upload-ornament { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 18px; }
-    .upload-ornament::before, .upload-ornament::after { content: ''; display: block; width: 24px; height: 1px; background: var(--gold); }
-    .upload-icon-wrap { width: 52px; height: 52px; border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
-    .upload-icon-wrap svg { color: var(--forest); }
-    .upload-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-style: italic; color: var(--charcoal); margin-bottom: 6px; }
-    .upload-sub { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-    .upload-sub strong { color: var(--forest); font-weight: 500; }
-
-    /* ── PROGRESS ── */
-    .progress-wrap { display: none; margin-top: 16px; }
-    .progress-wrap.visible { display: block; }
-    .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--warm); margin-bottom: 8px; letter-spacing: 0.06em; }
-    .progress-track { height: 2px; background: var(--border); position: relative; overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--forest); width: 0%; transition: width 0.2s; }
-    .progress-shimmer { position: absolute; top: 0; left: -60%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(184,151,90,0.5), transparent); animation: shimmer 1.2s infinite; }
-    @keyframes shimmer { to { left: 160%; } }
-
-    /* ── FILE PREVIEW ── */
-    .file-preview { display: none; background: rgba(44,74,53,0.04); border: 1px solid rgba(44,74,53,0.2); padding: 16px 20px; margin-top: 12px; align-items: center; gap: 16px; }
-    .file-preview.visible { display: flex; animation: fadeUp 0.3s ease; }
-    .fp-icon { width: 40px; height: 40px; border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .fp-icon svg { color: var(--forest); }
-    .fp-info { flex: 1; min-width: 0; }
-    .fp-name { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-style: italic; color: var(--charcoal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fp-size { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; margin-top: 2px; }
-    .fp-link { font-size: 12px; margin-top: 4px; }
-    .fp-link a { color: var(--forest); }
-    .fp-remove { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 20px; transition: color 0.2s; }
-    .fp-remove:hover { color: var(--error); }
-
-    /* ── STATUS ── */
-    .status-badge { display: none; align-items: center; gap: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 12px; letter-spacing: 0.06em; }
-    .status-badge.visible { display: flex; animation: fadeUp 0.3s ease; }
-    .status-badge.uploading { background: rgba(44,74,53,0.06); border: 1px solid rgba(44,74,53,0.2); color: var(--forest); }
-    .status-badge.done     { background: rgba(44,74,53,0.08); border: 1px solid rgba(44,74,53,0.3); color: var(--forest); }
-    .status-badge.fail     { background: rgba(184,64,64,0.06); border: 1px solid rgba(184,64,64,0.3); color: var(--error); }
-    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
-    .status-dot.pulse { animation: pulse 1.2s infinite; }
-    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
-
-    /* ── BUTTONS ── */
-    .btn-add { background: none; border: 1px solid var(--forest); padding: 10px 20px; color: var(--forest); font-family: 'Jost', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; transition: background 0.2s, color 0.2s; white-space: nowrap; flex-shrink: 0; }
-    .btn-add:hover { background: var(--forest); color: #fff; }
-    .btn-submit { width: 100%; background: var(--forest); border: none; padding: 20px 32px; color: #fff; font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.25em; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; transition: background 0.3s; position: relative; overflow: hidden; margin-top: 8px; }
-    .btn-submit::after { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(184,151,90,0.15), transparent); transition: left 0.6s; }
-    .btn-submit:hover { background: var(--forest2); }
-    .btn-submit:hover::after { left: 150%; }
-    .btn-submit:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-submit:disabled::after { display: none; }
-    .spinner { width: 16px; height: 16px; border: 1.5px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ── TOAST ── */
-    .toast { position: fixed; bottom: 28px; right: 28px; padding: 16px 22px; background: #fff; border-left: 3px solid var(--forest); box-shadow: 0 4px 24px rgba(0,0,0,0.1); font-size: 13px; color: var(--charcoal); letter-spacing: 0.04em; transform: translateX(120%); opacity: 0; transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1); z-index: 999; max-width: 320px; }
-    .toast.show { transform: translateX(0); opacity: 1; }
-    .toast.error { border-left-color: var(--error); }
-
-    /* ── FOOTER ── */
-    .page-footer { text-align: center; padding: 32px 24px 48px; }
-    .footer-ornament { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 14px; }
-    .footer-ornament::before, .footer-ornament::after { content: ''; display: block; width: 60px; height: 1px; background: var(--border); }
-    .footer-diamond { width: 5px; height: 5px; border: 1px solid var(--gold); transform: rotate(45deg); }
-    .page-footer p { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
-
-    @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
-  </style>
-</head>
-<body>
-
-<!-- ══ HERO ══════════════════════════════════════════════════════ -->
-<header class="hero">
-  <div class="hero-inner">
-    <div class="qdl-wordmark">
-      <div class="qdl-rule"><span>Algarve · Portugal</span></div>
-      <div class="qdl-name">Quinta <em>do</em> Lago</div>
+function SectionLabel({ children }) {
+  return (
+    <div style={{ ...s.secLabel, marginTop: 0 }}>
+      <div style={s.secLine}/><span style={s.secText}>{children}</span><div style={s.secLine}/>
     </div>
-    <h1>Submissão de Vídeo</h1>
-    <p>Selecione o ficheiro, preencha os dados e submeta — o vídeo é enviado automaticamente.</p>
-  </div>
-</header>
-
-<main class="page-body">
-
-  <!-- ══ FORMULÁRIO ══════════════════════════════════════════════ -->
-  <div class="section-label" style="margin-top:0"><span>Formulário</span></div>
-  <div class="card">
-
-    <div class="field" id="field-nome">
-      <label>Nome Completo <span class="req">*</span></label>
-      <input type="text" id="nome" placeholder="O seu nome"/>
-      <div class="field-error">Por favor introduza o seu nome.</div>
-    </div>
-
-    <div class="form-divider"><div class="fd-diamond"></div></div>
-
-    <div class="field" id="field-depto">
-      <label>Departamento <span class="req">*</span></label>
-      <select id="departamento">
-        <option value="" disabled selected>Selecione o departamento</option>
-        <option>Golf</option>
-        <option>Alojamento</option>
-        <option>Restauração</option>
-        <option>Real Estate</option>
-        <option>The Campus</option>
-        <option>Marketing & Comunicação</option>
-        <option>Recursos Humanos</option>
-        <option>Operações</option>
-        <option>Financeiro</option>
-        <option>Tecnologia</option>
-        <option>Outro</option>
-      </select>
-      <div class="field-error">Por favor selecione o departamento.</div>
-    </div>
-
-    <div class="form-divider"><div class="fd-diamond"></div></div>
-
-    <div class="field" id="field-video">
-      <label>Ficheiro de Vídeo <span class="req">*</span></label>
-      <div class="upload-zone" id="upload-zone">
-        <input type="file" id="video-input" accept="video/*" onchange="handleFile(this.files[0])"/>
-        <div class="upload-ornament"></div>
-        <div class="upload-icon-wrap">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-        </div>
-        <div class="upload-title">Arraste o vídeo para aqui</div>
-        <div class="upload-sub" style="margin-top:6px;">ou <strong>clique para selecionar</strong></div>
-        <div class="upload-sub" style="margin-top:10px;">MP4 · MOV · AVI · MKV</div>
-      </div>
-      <div class="file-preview" id="file-preview">
-        <div class="fp-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-        </div>
-        <div class="fp-info">
-          <div class="fp-name" id="fp-name"></div>
-          <div class="fp-size" id="fp-size"></div>
-          <div class="fp-link" id="fp-link"></div>
-        </div>
-        <button class="fp-remove" onclick="removeFile()">×</button>
-      </div>
-      <div class="progress-wrap" id="progress-wrap">
-        <div class="progress-label">
-          <span id="progress-text">A carregar vídeo…</span>
-          <span id="progress-pct">0%</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progress-fill"></div>
-          <div class="progress-shimmer"></div>
-        </div>
-      </div>
-      <div class="field-error">Por favor selecione um ficheiro de vídeo.</div>
-    </div>
-
-    <!-- STATUS -->
-    <div class="status-badge" id="status-badge">
-      <div class="status-dot" id="status-dot"></div>
-      <span id="status-text"></span>
-    </div>
-
-    <button class="btn-submit" id="btn-submit" onclick="submitForm()">
-      <div class="spinner" id="spinner"></div>
-      <span id="btn-text">Submeter</span>
-    </button>
-  </div>
-
-  <!-- ══ DESTINATÁRIOS BCC ═══════════════════════════════════════ -->
-  <div class="section-label"><span>Destinatários</span></div>
-  <div class="card">
-    <div class="bcc-toggle" onclick="toggleBcc()">
-      <div class="bcc-left">
-        <div class="bcc-icon">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        </div>
-        <div class="bcc-title">Envio em BCC &nbsp;<span class="bcc-count" id="bcc-count">0</span></div>
-      </div>
-      <svg class="bcc-chevron" id="bcc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-    </div>
-    <div class="bcc-body" id="bcc-body">
-      <ul class="email-list" id="email-list"></ul>
-      <div class="add-row">
-        <div class="field" style="margin:0">
-          <label>Adicionar email</label>
-          <input type="email" id="new-email" placeholder="nome@quintadolago.com" onkeydown="if(event.key==='Enter'){event.preventDefault();addEmail();}"/>
-        </div>
-        <button class="btn-add" onclick="addEmail()" style="margin-top:20px">Adicionar</button>
-      </div>
-      <p class="bcc-note">Cada destinatário não vê os restantes.</p>
-    </div>
-  </div>
-
-  <!-- ══ CONFIG EMAILJS (admin) ══════════════════════════════════ -->
-  <div class="section-label"><span>Configuração</span></div>
-  <div class="card">
-    <div style="display:flex;align-items:center;justify-content:space-between;">
-      <div class="admin-toggle" onclick="toggleAdmin()">
-        <svg id="admin-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-        <span>EmailJS &amp; configuração avançada</span>
-        <span class="save-badge" id="save-badge">✓ Guardado</span>
-      </div>
-      <button class="btn-clear" onclick="clearConfig()">Limpar</button>
-    </div>
-    <div class="admin-body" id="admin-body">
-      <div class="admin-header" style="margin-top:24px;padding-top:24px;border-top:1px solid var(--border);">
-      </div>
-      <div class="admin-grid">
-        <div class="field">
-          <label>EmailJS Public Key</label>
-          <input type="text" id="ejs-key" placeholder="user_xxxxxxxxxxxxxxxxxxx"/>
-        </div>
-        <div class="field">
-          <label>EmailJS Service ID</label>
-          <input type="text" id="ejs-service" placeholder="service_xxxxxxx"/>
-        </div>
-        <div class="field" style="margin-bottom:0">
-          <label>EmailJS Template ID</label>
-          <input type="text" id="ejs-template" placeholder="template_xxxxxxx"/>
-        </div>
-      </div>
-    </div>
-  </div>
-
-</main>
-
-<footer class="page-footer">
-  <div class="footer-ornament"><div class="footer-diamond"></div></div>
-  <p>© Quinta do Lago · Algarve, Portugal</p>
-</footer>
-
-<div class="toast" id="toast"></div>
-
-<script>
-// ══ CLOUDINARY CONFIG (hardcoded — não precisa de login) ══════════
-const CLOUD_NAME  = 'dyopnwjab';
-const UPLOAD_PRESET = 'qdl-form';
-
-// ══ STATE ════════════════════════════════════════════════════════
-let bccEmails    = [];
-let selectedFile = null;
-let cloudUrl     = null;
-let bccOpen      = false;
-let adminOpen    = false;
-
-// ══ LOCALSTORAGE ════════════════════════════════════════════════
-const SK = 'qdl_config_v2';
-
-function saveConfig() {
-  localStorage.setItem(SK, JSON.stringify({
-    ejsKey:      document.getElementById('ejs-key').value.trim(),
-    ejsService:  document.getElementById('ejs-service').value.trim(),
-    ejsTemplate: document.getElementById('ejs-template').value.trim(),
-    bccEmails,
-  }));
-  const b = document.getElementById('save-badge');
-  b.classList.add('visible');
-  setTimeout(() => b.classList.remove('visible'), 2000);
+  );
 }
 
-function loadConfig() {
-  try {
-    const c = JSON.parse(localStorage.getItem(SK) || '{}');
-    if (c.ejsKey)      document.getElementById('ejs-key').value      = c.ejsKey;
-    if (c.ejsService)  document.getElementById('ejs-service').value  = c.ejsService;
-    if (c.ejsTemplate) document.getElementById('ejs-template').value = c.ejsTemplate;
-    if (c.bccEmails?.length) { bccEmails = c.bccEmails; renderEmails(); bccOpen = true; document.getElementById('bcc-body').classList.add('open'); document.getElementById('bcc-chevron').classList.add('open'); }
-  } catch(e) {}
-}
+export default function QDLForm() {
+  const [config, setConfig]       = useState(null);
+  const [configLoaded, setLoaded] = useState(false);
+  const [nome, setNome]           = useState("");
+  const [depto, setDepto]         = useState("");
+  const [file, setFile]           = useState(null);
+  const [dragOver, setDragOver]   = useState(false);
+  const [progress, setProgress]   = useState(0);
+  const [cloudUrl, setCloudUrl]   = useState(null);
+  const [status, setStatus]       = useState(null); // {type, msg}
+  const [loading, setLoading]     = useState(false);
+  const [toast, setToast]         = useState(null);
+  const [errors, setErrors]       = useState({});
+  const fileInput                 = useRef();
+  const toastTimer                = useRef();
 
-function clearConfig() {
-  if (!confirm('Apagar toda a configuração guardada?')) return;
-  localStorage.removeItem(SK);
-  ['ejs-key','ejs-service','ejs-template'].forEach(id => document.getElementById(id).value = '');
-  bccEmails = []; renderEmails();
-  showToast('Configuração apagada.');
-}
+  // Load config from cloud storage
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await window.storage.get("qdl_config", true);
+        if (res) setConfig(JSON.parse(res.value));
+      } catch (e) {}
+      setLoaded(true);
+    })();
+  }, []);
 
-document.addEventListener('DOMContentLoaded', () => {
-  loadConfig();
-  ['ejs-key','ejs-service','ejs-template'].forEach(id => {
-    document.getElementById(id).addEventListener('blur', saveConfig);
-  });
-});
-
-// ══ TOGGLES ══════════════════════════════════════════════════════
-function toggleBcc() {
-  bccOpen = !bccOpen;
-  document.getElementById('bcc-body').classList.toggle('open', bccOpen);
-  document.getElementById('bcc-chevron').classList.toggle('open', bccOpen);
-}
-function toggleAdmin() {
-  adminOpen = !adminOpen;
-  document.getElementById('admin-body').classList.toggle('open', adminOpen);
-  document.getElementById('admin-arrow').classList.toggle('open', adminOpen);
-}
-
-// ══ BCC ══════════════════════════════════════════════════════════
-function addEmail() {
-  const input = document.getElementById('new-email');
-  const val = input.value.trim().toLowerCase();
-  if (!val) return;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) { showToast('Email inválido.', true); return; }
-  if (bccEmails.includes(val)) { showToast('Email já adicionado.', true); return; }
-  bccEmails.push(val); input.value = ''; renderEmails(); saveConfig();
-}
-function removeEmail(i) { bccEmails.splice(i, 1); renderEmails(); saveConfig(); }
-function renderEmails() {
-  document.getElementById('bcc-count').textContent = bccEmails.length;
-  document.getElementById('email-list').innerHTML = bccEmails.map((e, i) =>
-    `<li><span class="addr">${e}</span><button class="remove-btn" onclick="removeEmail(${i})">×</button></li>`
-  ).join('');
-}
-
-// ══ FILE ═════════════════════════════════════════════════════════
-function handleFile(file) {
-  if (!file) return;
-  if (!file.type.startsWith('video/')) { showToast('Apenas ficheiros de vídeo.', true); return; }
-  selectedFile = file; cloudUrl = null;
-  document.getElementById('upload-zone').style.display = 'none';
-  const p = document.getElementById('file-preview');
-  p.classList.add('visible');
-  document.getElementById('fp-name').textContent = file.name;
-  document.getElementById('fp-size').textContent = fmtSize(file.size);
-  document.getElementById('fp-link').innerHTML = '';
-  clearErr('field-video');
-}
-function removeFile() {
-  selectedFile = null; cloudUrl = null;
-  document.getElementById('video-input').value = '';
-  document.getElementById('upload-zone').style.display = '';
-  document.getElementById('file-preview').classList.remove('visible');
-  document.getElementById('progress-wrap').classList.remove('visible');
-  hideStatus();
-}
-
-const zone = document.getElementById('upload-zone');
-zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
-zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
-zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag-over'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
-
-// ══ CLOUDINARY UPLOAD ════════════════════════════════════════════
-function uploadToCloudinary(file) {
-  return new Promise((resolve, reject) => {
-    const fd = new FormData();
-    fd.append('file', file);
-    fd.append('upload_preset', UPLOAD_PRESET);
-    fd.append('folder', 'qdl-videos');
-    fd.append('resource_type', 'video');
-
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`);
-
-    xhr.upload.onprogress = e => {
-      if (e.lengthComputable) {
-        const pct = Math.round((e.loaded / e.total) * 100);
-        document.getElementById('progress-fill').style.width = pct + '%';
-        document.getElementById('progress-pct').textContent = pct + '%';
-      }
-    };
-    xhr.onload = () => {
-      if (xhr.status === 200) resolve(JSON.parse(xhr.responseText));
-      else reject(new Error('Upload falhou: ' + xhr.status + ' — ' + xhr.responseText));
-    };
-    xhr.onerror = () => reject(new Error('Erro de rede'));
-    xhr.send(fd);
-  });
-}
-
-// ══ VALIDATION ═══════════════════════════════════════════════════
-function validate() {
-  let ok = true;
-  ['nome','depto','video'].forEach(f => clearErr('field-'+f));
-  if (!document.getElementById('nome').value.trim()) { showErr('field-nome'); ok = false; }
-  if (!document.getElementById('departamento').value) { showErr('field-depto'); ok = false; }
-  if (!selectedFile) { showErr('field-video'); ok = false; }
-  return ok;
-}
-function showErr(id) { document.getElementById(id).classList.add('has-error'); }
-function clearErr(id) { document.getElementById(id).classList.remove('has-error'); }
-
-// ══ STATUS ═══════════════════════════════════════════════════════
-function showStatus(text, type) {
-  const b = document.getElementById('status-badge');
-  b.className = `status-badge visible ${type}`;
-  document.getElementById('status-dot').className = `status-dot${type==='uploading'?' pulse':''}`;
-  document.getElementById('status-text').textContent = text;
-}
-function hideStatus() { document.getElementById('status-badge').classList.remove('visible'); }
-
-// ══ SUBMIT ═══════════════════════════════════════════════════════
-async function submitForm() {
-  if (!validate()) return;
-
-  const ejsKey = document.getElementById('ejs-key').value.trim();
-  const ejsSvc = document.getElementById('ejs-service').value.trim();
-  const ejsTpl = document.getElementById('ejs-template').value.trim();
-
-  if (!ejsKey || !ejsSvc || !ejsTpl) {
-    showToast('Abra "Configuração" e preencha os dados do EmailJS.', true); return;
-  }
-  if (bccEmails.length === 0) {
-    showToast('Adicione pelo menos um destinatário em "Destinatários".', true); return;
+  function showToast(msg, err = false) {
+    setToast({ msg, err });
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 5000);
   }
 
-  setLoading(true);
+  function handleFile(f) {
+    if (!f) return;
+    if (!f.type.startsWith("video/")) { showToast("Apenas ficheiros de vídeo.", true); return; }
+    setFile(f); setCloudUrl(null); setProgress(0);
+    setErrors(e => ({ ...e, video: null }));
+  }
 
-  try {
-    // 1 — Upload Cloudinary
-    showStatus('A carregar vídeo…', 'uploading');
-    document.getElementById('progress-wrap').classList.add('visible');
+  function removeFile() { setFile(null); setCloudUrl(null); setProgress(0); setStatus(null); if (fileInput.current) fileInput.current.value = ""; }
 
-    const result = await uploadToCloudinary(selectedFile);
-    cloudUrl = result.secure_url;
+  function validate() {
+    const errs = {};
+    if (!nome.trim())  errs.nome  = "Por favor introduza o seu nome.";
+    if (!depto)        errs.depto = "Por favor selecione o departamento.";
+    if (!file)         errs.video = "Por favor selecione um ficheiro de vídeo.";
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  }
 
-    document.getElementById('fp-link').innerHTML = `<a href="${cloudUrl}" target="_blank">Ver vídeo →</a>`;
-    document.getElementById('progress-pct').textContent = '100%';
-    document.getElementById('progress-fill').style.width = '100%';
-    document.getElementById('progress-text').textContent = 'Upload concluído';
-
-    // 2 — EmailJS
-    showStatus('A enviar notificações…', 'uploading');
-    emailjs.init(ejsKey);
-    await emailjs.send(ejsSvc, ejsTpl, {
-      nome:          document.getElementById('nome').value.trim(),
-      departamento:  document.getElementById('departamento').value,
-      ficheiro_nome: selectedFile.name,
-      drive_link:    cloudUrl,
-      bcc_emails:    bccEmails.join(', '),
-      bcc:           bccEmails.join(','),
-      data_envio:    new Date().toLocaleString('pt-PT'),
+  function uploadToCloudinary(f) {
+    return new Promise((resolve, reject) => {
+      const fd = new FormData();
+      fd.append("file", f);
+      fd.append("upload_preset", UPLOAD_PRESET);
+      fd.append("folder", "qdl-videos");
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/video/upload`);
+      xhr.upload.onprogress = e => { if (e.lengthComputable) setProgress(Math.round(e.loaded / e.total * 100)); };
+      xhr.onload = () => xhr.status === 200 ? resolve(JSON.parse(xhr.responseText)) : reject(new Error("Upload falhou: " + xhr.status));
+      xhr.onerror = () => reject(new Error("Erro de rede"));
+      xhr.send(fd);
     });
-
-    showStatus('Submetido com sucesso!', 'done');
-    showToast('Vídeo enviado e email notificado com sucesso.');
-    setTimeout(() => { resetForm(); hideStatus(); }, 5000);
-
-  } catch(err) {
-    console.error(err);
-    showStatus('Ocorreu um erro — verifique a consola.', 'fail');
-    showToast('Erro: ' + (err.message || err.text || 'verifique a configuração.'), true);
-  } finally {
-    setLoading(false);
   }
-}
 
-function setLoading(on) {
-  document.getElementById('btn-submit').disabled = on;
-  document.getElementById('spinner').style.display = on ? 'block' : 'none';
-  document.getElementById('btn-text').style.display = on ? 'none' : '';
-}
+  async function submitForm() {
+    if (!validate()) return;
+    if (!config) { showToast("Configuração não encontrada. Configure primeiro no Setup.", true); return; }
 
-function resetForm() {
-  document.getElementById('nome').value = '';
-  document.getElementById('departamento').value = '';
-  removeFile();
-}
+    setLoading(true);
+    try {
+      // 1 — Upload Cloudinary
+      setStatus({ type: "up", msg: "A carregar vídeo…" });
+      const result = await uploadToCloudinary(file);
+      const url = result.secure_url;
+      setCloudUrl(url);
+      setProgress(100);
 
-// ══ TOAST ════════════════════════════════════════════════════════
-let tt;
-function showToast(msg, err=false) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.className = 'toast show' + (err ? ' error' : '');
-  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 5000);
-}
+      // 2 — EmailJS
+      setStatus({ type: "up", msg: "A enviar notificações por email…" });
+      const { default: emailjs } = await import("https://cdn.jsdelivr.net/npm/@emailjs/browser@4/+esm");
+      emailjs.init(config.ejsKey);
+      await emailjs.send(config.ejsService, config.ejsTemplate, {
+        nome:          nome.trim(),
+        departamento:  depto,
+        ficheiro_nome: file.name,
+        drive_link:    url,
+        bcc_emails:    config.bccEmails.join(", "),
+        bcc:           config.bccEmails.join(","),
+        data_envio:    new Date().toLocaleString("pt-PT"),
+      });
 
-function fmtSize(b) { return b < 1048576 ? (b/1024).toFixed(0)+' KB' : (b/1048576).toFixed(1)+' MB'; }
-</script>
-</body>
-</html>
+      setStatus({ type: "done", msg: "✓ Submetido com sucesso — notificação enviada." });
+      showToast("Vídeo enviado com sucesso!");
+      setTimeout(() => { setNome(""); setDepto(""); removeFile(); setStatus(null); }, 5000);
+    } catch (err) {
+      console.error(err);
+      setStatus({ type: "fail", msg: "Erro — verifique a consola." });
+      showToast("Erro: " + (err.message || "verifique a configuração."), true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function fmtSize(b) { return b < 1048576 ? (b / 1024).toFixed(0) + " KB" : (b / 1048576).toFixed(1) + " MB"; }
+
+  if (!configLoaded) {
+    return (
+      <div style={{ ...s.body, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ color: MUTED, fontFamily: "sans-serif", fontSize: 13, letterSpacing: "0.1em" }}>A carregar…</div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={s.body}>
+      <style>{`
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes shimmer { to { left: 160%; } }
+        select option { font-family: sans-serif; font-size: 14px; }
+      `}</style>
+
+      {/* HERO */}
+      <div style={s.hero}>
+        <div style={s.heroBefore} />
+        <div style={s.heroRule}>
+          <div style={s.heroLine}/><span style={s.heroRuleTxt}>Algarve · Portugal</span><div style={s.heroLine}/>
+        </div>
+        <div style={s.heroName}>Quinta <em style={{ color: "#d4af72" }}>do</em> Lago</div>
+        <h1 style={s.heroH1}>Submissão de Vídeo</h1>
+        <p style={s.heroP}>Selecione o ficheiro, preencha os dados e submeta — o vídeo é enviado automaticamente.</p>
+      </div>
+      <div style={s.goldBar} />
+
+      <div style={s.page}>
+
+        {/* NO CONFIG WARNING */}
+        {!config && (
+          <div style={s.noConfig}>
+            ⚠️ Configuração não encontrada. Aceda à página de <strong>Setup</strong> para configurar o formulário antes de o utilizar.
+          </div>
+        )}
+
+        {/* FORMULÁRIO */}
+        <SectionLabel>Formulário</SectionLabel>
+        <div style={s.card}>
+          <div style={s.cardAccent} />
+
+          {/* NOME */}
+          <div style={s.field}>
+            <label style={s.label}>Nome Completo <span style={{ color: GOLD }}>*</span></label>
+            <input
+              style={{ ...s.input, borderBottomColor: errors.nome ? ERROR : BORDER }}
+              value={nome}
+              onChange={e => { setNome(e.target.value); setErrors(x => ({ ...x, nome: null })); }}
+              placeholder="O seu nome"
+            />
+            {errors.nome && <div style={{ fontSize: 11, color: ERROR, marginTop: 6, fontFamily: "sans-serif" }}>{errors.nome}</div>}
+          </div>
+
+          <Divider />
+
+          {/* DEPARTAMENTO */}
+          <div style={s.field}>
+            <label style={s.label}>Departamento <span style={{ color: GOLD }}>*</span></label>
+            <select
+              style={{ ...s.select, borderBottomColor: errors.depto ? ERROR : BORDER }}
+              value={depto}
+              onChange={e => { setDepto(e.target.value); setErrors(x => ({ ...x, depto: null })); }}
+            >
+              <option value="" disabled>Selecione o departamento</option>
+              {["Golf","Alojamento","Restauração","Real Estate","The Campus","Marketing & Comunicação","Recursos Humanos","Operações","Financeiro","Tecnologia","Outro"].map(d =>
+                <option key={d} value={d}>{d}</option>
+              )}
+            </select>
+            {errors.depto && <div style={{ fontSize: 11, color: ERROR, marginTop: 6, fontFamily: "sans-serif" }}>{errors.depto}</div>}
+          </div>
+
+          <Divider />
+
+          {/* UPLOAD */}
+          <div style={{ marginBottom: 0 }}>
+            <label style={s.label}>Ficheiro de Vídeo <span style={{ color: GOLD }}>*</span></label>
+
+            {!file && (
+              <div
+                style={{ ...s.uploadZone, ...(dragOver ? s.uploadZoneHover : {}), borderColor: errors.video ? "rgba(184,64,64,0.4)" : (dragOver ? FOREST : BORDER) }}
+                onClick={() => fileInput.current?.click()}
+                onDragOver={e => { e.preventDefault(); setDragOver(true); }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={e => { e.preventDefault(); setDragOver(false); handleFile(e.dataTransfer.files[0]); }}
+              >
+                <input ref={fileInput} type="file" accept="video/*" style={{ display: "none" }} onChange={e => handleFile(e.target.files[0])} />
+                {/* Ornament */}
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 18 }}>
+                  <div style={{ width: 24, height: 1, background: GOLD }} />
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.5"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+                  <div style={{ width: 24, height: 1, background: GOLD }} />
+                </div>
+                <div style={s.uploadIcon}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={FOREST} strokeWidth="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                </div>
+                <div style={s.uploadTitle}>Arraste o vídeo para aqui</div>
+                <div style={{ ...s.uploadSub, marginTop: 6 }}>ou <strong style={{ color: FOREST }}>clique para selecionar</strong></div>
+                <div style={{ ...s.uploadSub, marginTop: 10 }}>MP4 · MOV · AVI · MKV</div>
+              </div>
+            )}
+
+            {errors.video && <div style={{ fontSize: 11, color: ERROR, marginTop: 6, fontFamily: "sans-serif" }}>{errors.video}</div>}
+
+            {file && (
+              <div style={s.filePreview}>
+                <div style={s.fpIcon}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={FOREST} strokeWidth="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={s.fpName}>{file.name}</div>
+                  <div style={s.fpSize}>{fmtSize(file.size)}</div>
+                  {cloudUrl && <div style={s.fpLink}><a href={cloudUrl} target="_blank" rel="noreferrer" style={{ color: FOREST }}>Ver vídeo →</a></div>}
+                </div>
+                {!loading && <button style={{ background: "none", border: "none", color: MUTED, cursor: "pointer", fontSize: 22 }} onClick={removeFile}>×</button>}
+              </div>
+            )}
+
+            {file && progress > 0 && (
+              <div style={s.progressWrap}>
+                <div style={s.progressLbl}>
+                  <span>{progress < 100 ? "A carregar vídeo…" : "Upload concluído"}</span>
+                  <span>{progress}%</span>
+                </div>
+                <div style={s.progressTrack}>
+                  <div style={{ ...s.progressFill, width: progress + "%" }} />
+                  {progress < 100 && (
+                    <div style={{ position: "absolute", top: 0, left: "-60%", width: "60%", height: "100%", background: "linear-gradient(90deg, transparent, rgba(184,151,90,0.5), transparent)", animation: "shimmer 1.2s infinite" }} />
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* STATUS */}
+        {status && (
+          <div style={{ ...s.statusBadge, ...(status.type === "done" ? s.statusDone : status.type === "fail" ? s.statusFail : s.statusUp) }}>
+            <div style={{ ...s.dot, animation: status.type === "up" ? "pulse 1.2s infinite" : "none" }} />
+            {status.msg}
+          </div>
+        )}
+
+        {/* SUBMIT */}
+        <button
+          style={{ ...s.btnSubmit, ...(loading ? { opacity: 0.45, cursor: "not-allowed" } : {}) }}
+          onClick={submitForm}
+          disabled={loading}
+        >
+          {loading ? <><div style={s.spinner} />A submeter…</> : "Submeter"}
+        </button>
+
+      </div>
+
+      {/* FOOTER */}
+      <div style={s.footer}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, marginBottom: 14 }}>
+          <div style={{ width: 60, height: 1, background: BORDER }} />
+          <div style={s.diamond} />
+          <div style={{ width: 60, height: 1, background: BORDER }} />
+        </div>
+        <p style={s.footerTxt}>© Quinta do Lago · Algarve, Portugal</p>
+      </div>
+
+      {/* TOAST */}
+      {toast && (
+        <div style={{ ...s.toast, ...(toast.err ? s.toastErr : {}), animation: "fadeUp 0.4s ease" }}>
+          {toast.msg}
+        </div>
+      )}
+    </div>
+  );
+}
