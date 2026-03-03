@@ -620,7 +620,7 @@ function initGoogleAuth(clientId) {
     google.accounts.id.initialize({ client_id: clientId });
     tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: clientId,
-      scope: 'https://www.googleapis.com/auth/drive.file',
+      scope: 'https://www.googleapis.com/auth/drive',
       callback: (resp) => {
         if (resp.error) return;
         accessToken = resp.access_token;
@@ -729,6 +729,7 @@ async function submitForm() {
   if (bccEmails.length === 0) { showToast('Adicione pelo menos um destinatário BCC.', true); return; }
 
   setLoading(true);
+  accessToken = null; // force fresh token with correct scope
 
   try {
     // 1 — Auth
