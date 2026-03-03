@@ -237,6 +237,25 @@
     .footer-diamond { width: 5px; height: 5px; border: 1px solid var(--gold); transform: rotate(45deg); }
     .page-footer p { font-size: 11px; font-weight: 400; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
 
+    /* ── SAVE BADGE ── */
+    .save-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(44,74,53,0.08); border: 1px solid rgba(44,74,53,0.25);
+      color: var(--forest); font-size: 11px; letter-spacing: 0.1em;
+      padding: 5px 12px; margin-left: 10px;
+      opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    }
+    .save-badge.visible { opacity: 1; }
+    .btn-clear-config {
+      background: none; border: none; cursor: pointer;
+      font-family: 'Jost', sans-serif; font-size: 10px; font-weight: 500;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--muted); text-decoration: underline;
+      padding: 0; transition: color 0.2s;
+    }
+    .btn-clear-config:hover { color: var(--error); }
+    .config-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .config-header-left { display: flex; align-items: center; }
     @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
   </style>
 </head>
@@ -316,6 +335,13 @@
   <!-- ── CONFIG GOOGLE ── -->
   <div class="section-label"><span>Google Drive</span></div>
   <div class="card">
+    <div class="config-header">
+      <div class="config-header-left">
+        <span style="font-size:10px;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;color:var(--warm);">Configuração guardada automaticamente</span>
+        <span class="save-badge" id="save-badge">✓ Guardado</span>
+      </div>
+      <button class="btn-clear-config" onclick="clearConfig()">Apagar configuração</button>
+    </div>
     <div class="field">
       <label>Client ID (OAuth 2.0)</label>
       <input type="text" id="g-client-id" placeholder="xxxxxxxxxx-xxxxxxxx.apps.googleusercontent.com"/>
@@ -477,6 +503,67 @@ let bccOpen      = false;
 let tokenClient  = null;
 let accessToken  = null;
 
+// ── LocalStorage persistence ───────────────────────────────────────
+const STORAGE_KEY = 'qdl_form_config';
+
+function saveConfig() {
+  const config = {
+    clientId:    document.getElementById('g-client-id').value.trim(),
+    folderId:    document.getElementById('g-folder-id').value.trim(),
+    ejsKey:      document.getElementById('ejs-key').value.trim(),
+    ejsService:  document.getElementById('ejs-service').value.trim(),
+    ejsTemplate: document.getElementById('ejs-template').value.trim(),
+    bccEmails:   bccEmails,
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  showSavedBadge();
+}
+
+function loadConfig() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const config = JSON.parse(raw);
+    if (config.clientId)    document.getElementById('g-client-id').value  = config.clientId;
+    if (config.folderId)    document.getElementById('g-folder-id').value  = config.folderId;
+    if (config.ejsKey)      document.getElementById('ejs-key').value      = config.ejsKey;
+    if (config.ejsService)  document.getElementById('ejs-service').value  = config.ejsService;
+    if (config.ejsTemplate) document.getElementById('ejs-template').value = config.ejsTemplate;
+    if (config.bccEmails && config.bccEmails.length) {
+      bccEmails = config.bccEmails;
+      renderEmails();
+      // auto-open BCC panel if emails exist
+      bccOpen = true;
+      document.getElementById('bcc-body').classList.add('open');
+      document.getElementById('bcc-chevron').classList.add('open');
+    }
+  } catch(e) { console.warn('Could not load config', e); }
+}
+
+function showSavedBadge() {
+  const badge = document.getElementById('save-badge');
+  badge.classList.add('visible');
+  setTimeout(() => badge.classList.remove('visible'), 2000);
+}
+
+function clearConfig() {
+  if (!confirm('Tem a certeza que quer apagar toda a configuração guardada?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  ['g-client-id','g-folder-id','ejs-key','ejs-service','ejs-template'].forEach(id => document.getElementById(id).value = '');
+  bccEmails = [];
+  renderEmails();
+  showToast('Configuração apagada.');
+}
+
+// Auto-save on any config input change
+document.addEventListener('DOMContentLoaded', () => {
+  loadConfig();
+  ['g-client-id','g-folder-id','ejs-key','ejs-service','ejs-template'].forEach(id => {
+    document.getElementById(id).addEventListener('change', saveConfig);
+    document.getElementById(id).addEventListener('blur', saveConfig);
+  });
+});
+
 // ── BCC ───────────────────────────────────────────────────────────
 function toggleBcc() {
   bccOpen = !bccOpen;
@@ -489,9 +576,9 @@ function addEmail() {
   if (!val) return;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) { showToast('Email inválido.', true); return; }
   if (bccEmails.includes(val)) { showToast('Email já adicionado.', true); return; }
-  bccEmails.push(val); input.value = ''; renderEmails();
+  bccEmails.push(val); input.value = ''; renderEmails(); saveConfig();
 }
-function removeEmail(i) { bccEmails.splice(i,1); renderEmails(); }
+function removeEmail(i) { bccEmails.splice(i,1); renderEmails(); saveConfig(); }
 function renderEmails() {
   document.getElementById('bcc-count').textContent = bccEmails.length;
   document.getElementById('email-list').innerHTML = bccEmails.map((e,i) =>
